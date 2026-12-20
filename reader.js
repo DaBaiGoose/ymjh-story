@@ -247,6 +247,62 @@
     else if (full && !document.fullscreenElement) updateFull(false);
   });
 
+  const SCROLL_KEY = 'jianghu:scroll-positions';
+  const RESTORE_KEY = 'jianghu:restore-scroll';
+  function storageGet(key) {
+    try { return sessionStorage.getItem(key); } catch { return null; }
+  }
+  function storageSet(key, value) {
+    try { sessionStorage.setItem(key, value); } catch { /* 隐私模式等无法写入时忽略。 */ }
+  }
+  function storageRemove(key) {
+    try { sessionStorage.removeItem(key); } catch { /* 忽略。 */ }
+  }
+  function loadPositions() {
+    try {
+      const data = JSON.parse(storageGet(SCROLL_KEY) || '{}');
+      return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+    } catch { return {}; }
+  }
+  function savePosition() {
+    const positions = loadPositions();
+    positions[location.pathname] = Math.max(0, Math.round(window.scrollY));
+    const keys = Object.keys(positions);
+    if (keys.length > 120) for (const key of keys.slice(0, keys.length - 120)) delete positions[key];
+    storageSet(SCROLL_KEY, JSON.stringify(positions));
+  }
+  let scrollTimer = 0;
+  window.addEventListener('scroll', () => {
+    if (scrollTimer) return;
+    scrollTimer = setTimeout(() => { scrollTimer = 0; savePosition(); }, 150);
+  }, { passive: true });
+  window.addEventListener('pagehide', savePosition);
+  function restoreScroll(allowSaved = false) {
+    let y = null;
+    try {
+      const pending = JSON.parse(storageGet(RESTORE_KEY) || 'null');
+      if (pending && pending.path === location.pathname && Number.isFinite(pending.y)) {
+        y = pending.y;
+        storageRemove(RESTORE_KEY);
+      }
+    } catch { /* 忽略损坏的记录。 */ }
+    if (y === null && allowSaved) {
+      const saved = loadPositions()[location.pathname];
+      if (Number.isFinite(saved)) y = saved;
+    }
+    if (y === null) return;
+    const apply = () => { if (window.scrollY !== y) window.scrollTo(0, y); };
+    apply();
+    requestAnimationFrame(apply);
+    setTimeout(apply, 80);
+  }
+  let navType = '';
+  try { navType = performance.getEntriesByType('navigation')[0]?.type || ''; } catch { /* 旧浏览器。 */ }
+  restoreScroll(navType === 'back_forward');
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) restoreScroll(true);
+  });
+
   function localPage(url) {
     return url.protocol === root.protocol && url.host === root.host && sitePages.has(url.pathname);
   }
@@ -261,6 +317,10 @@
           back.addEventListener('click', event => {
             if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.stopPropagation();
+            const saved = loadPositions()[ref.pathname];
+            if (Number.isFinite(saved)) {
+              storageSet(RESTORE_KEY, JSON.stringify({ path: ref.pathname, y: saved }));
+            }
             if (history.length > 1) { event.preventDefault(); history.back(); }
           });
         }
@@ -277,6 +337,7 @@
     url.searchParams.set('from', from);
     if (preferredSize !== null) url.searchParams.set('font', String(preferredSize));
     event.preventDefault();
+    savePosition();
     location.assign(url.href);
   });
 })();
