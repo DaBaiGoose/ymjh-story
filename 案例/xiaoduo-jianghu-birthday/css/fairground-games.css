@@ -1,0 +1,91 @@
+.fg-game {
+  --fg-gold: #ecd29a;
+  color: #f4e8ce;
+  font-family: var(--font-serif, "Songti SC", "SimSun", serif);
+  font-size: 13px;
+  line-height: 1.6;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  isolation: isolate;
+  outline: none;
+}
+.fg-game *, .fg-game *::before, .fg-game *::after { box-sizing: border-box; }
+.fg-game [hidden], .fg-action[hidden] { display: none !important; }
+.fg-courtyard-wrap { border-radius: 12px; overflow: hidden; position: relative; }
+.fg-courtyard { display: block; height: auto; width: 100%; }
+/* This overlay owns capture; only the bottom grab area suppresses touch scrolling. */
+.fg-drag-zone {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  bottom: 0;
+  cursor: grab;
+  height: 28%;
+  left: 0;
+  min-height: 64px;
+  position: absolute;
+  right: 0;
+  touch-action: none;
+  user-select: none;
+}
+.fg-drag-zone.fg-dragging { cursor: grabbing; }
+.fg-drag-zone.fg-drag-unavailable { cursor: default; }
+.fg-goose-caught .fg-goose-art { opacity: .75; }
+.fg-direction-line { pointer-events: none; }
+.fg-goose-bottom { align-items: center; display: flex; gap: 12px; justify-content: space-between; margin-top: 10px; min-height: 24px; }
+.fg-ring-stock { align-items: center; color: #d7bc83; display: flex; flex-wrap: wrap; gap: 3px; }
+.fg-ring-token { display: block; height: 18px; width: 25px; }
+.fg-ring-token.fg-ring-used { opacity: .18; }
+.fg-status { color: #b8d7be; font-size: 12px; margin: 0; text-align: right; }
+.fg-instructions { color: #b7b9a2; font-size: 11px; margin: 5px 0 0; }
+.fg-instructions summary { cursor: pointer; list-style-position: inside; padding: 6px 0; width: fit-content; }
+.fg-instructions p { margin: 0 0 6px; }
+.fg-action {
+  -webkit-tap-highlight-color: transparent;
+  border: 1px solid #d5b57d;
+  border-radius: 9px;
+  cursor: pointer;
+  font-family: var(--font-serif, "Songti SC", "SimSun", serif);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  line-height: 1.4;
+  min-height: 44px;
+  padding: 10px 19px;
+  touch-action: manipulation;
+}
+.fg-action.primary-btn { background: linear-gradient(135deg, #f0d49c, #cda66a); color: #35291b; }
+.fg-action.fg-action-secondary { background: transparent; border-color: #7e8069; color: #e1d3b4; }
+.fg-action:disabled { cursor: default; filter: saturate(.45); opacity: .45; }
+.fg-action:not(:disabled):hover { border-color: #fae2b3; }
+.fg-action:not(:disabled):active { transform: translateY(1px); }
+.fg-game:focus-visible, .fg-action:focus-visible, .fg-instructions summary:focus-visible { outline: 2px solid #eac98e; outline-offset: 3px; }
+.fg-scratch-grid { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fg-scratch-cell { min-width: 0; }
+.fg-scratch-surface { aspect-ratio: 360 / 244; background: #e3d9bf; border-radius: 9px; overflow: hidden; position: relative; width: 100%; }
+.fg-scratch-surface canvas { display: block; height: 100%; left: 0; position: absolute; top: 0; width: 100%; }
+.fg-prize-canvas { pointer-events: none; }
+.fg-scratch-cover { cursor: crosshair; touch-action: none; }
+.fg-prize-note { min-height: 47px; padding-top: 6px; text-align: center; }
+.fg-prize-note strong { color: #eddbb0; display: block; font-size: 13px; font-weight: 500; }
+.fg-prize-note span { color: #b9c8af; display: block; font-size: 11px; margin-top: 2px; }
+.fg-ticket-bottom { align-items: baseline; color: #b7b9a2; display: flex; font-size: 11px; gap: 15px; justify-content: space-between; margin-top: 5px; }
+.fg-ticket-bottom .fg-instructions { text-align: right; }
+.fg-ticket-bottom summary { margin-left: auto; }
+@media (max-width: 520px) {
+  .fg-ring-token { height: 17px; width: 22px; }
+  .fg-ring-stock { gap: 2px; }
+  .fg-action { font-size: 12px; padding: 10px 17px; }
+  .fg-scratch-grid { gap: 10px; grid-template-columns: minmax(0, 1fr); }
+  .fg-scratch-cell { position: relative; width: min(210px, 100%); margin-inline: auto; }
+  .fg-prize-note { position: absolute; inset: auto 0 6px; min-height: 0; padding: 0; pointer-events: none; line-height: 1.25; }
+  .fg-prize-note:empty { display: none; }
+  .fg-prize-note strong { color: #704b35; font-size: 14px; }
+  .fg-prize-note span { color: #726148; font-size: 11px; margin-top: 2px; }
+}
+@media (max-width: 520px) and (max-height: 760px) {
+  .fg-scratch-cell { width: min(180px, 100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fg-game *, .fg-action { scroll-behavior: auto !important; transition: none !important; }
+}

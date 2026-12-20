@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f17">
+  <title>江湖一梦 · 故人来信</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/opening.css">
+  <link rel="stylesheet" href="css/fairground-games.css?v=20261206-ready2">
+  <script defer src="js/assets.js?v=20261206-audio"></script>
+  <script defer src="js/characters.js"></script>
+  <script defer src="js/fairground-games.js?v=20261206-ready2"></script>
+  <script defer src="js/minigames.js?v=20261206-ready2"></script>
+  <script defer src="js/story1_wujian.js"></script>
+  <script defer src="js/story2_dangpu.js"></script>
+  <script defer src="js/story3_xinglv.js"></script>
+  <script defer src="js/story4_yuegao.js?v=20261206-ready2"></script>
+  <script defer src="js/engine.js?v=20261206-png"></script>
+</head>
+<body>
+  <div id="app" class="app" data-mood="night">
+    <!-- Primary Layer: Full-bleed Scenery & Atmosphere -->
+    <div class="backdrop" aria-hidden="true">
+      <div id="bgCurrent" class="bg-image"></div>
+      <div id="bgNext" class="bg-image bg-next"></div>
+      <div class="bg-veil"></div>
+      <canvas id="ambientCanvas" class="ambient-canvas"></canvas>
+      <canvas id="fireworksCanvas" class="fireworks-canvas"></canvas>
+    </div>
+
+    <!-- Minimal Floating Topbar -->
+    <header class="topbar">
+      <button id="btnBrand" class="brand-btn" type="button" aria-label="返回卷首">
+        <span class="seal-mini" aria-hidden="true">朵</span>
+        <span id="brandTitle" class="brand-text">江湖一梦</span>
+      </button>
+      <div class="topbar-actions">
+        <button id="btnAudio" class="pill-btn" type="button" aria-pressed="false">
+          <span class="btn-dot"></span><span id="audioLabel">启乐</span>
+        </button>
+        <button id="btnMenu" class="pill-btn" type="button">卷匣</button>
+      </div>
+    </header>
+
+    <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+    <!-- VIEW 0: 十二月初八 生辰倒计时封缄 -->
+    <main id="countdownView" class="view countdown-view" hidden>
+      <section class="countdown-stage">
+        <h1 class="cd-title">有约江湖 · 静候君来</h1>
+        <p class="cd-date">十二月初八 · 故人有约</p>
+
+        <div class="cd-timer" id="cdTimer" aria-label="赴约倒计时">
+          <div class="cd-cell"><span class="cd-num" id="cdDays">00</span><span class="cd-unit">天</span></div>
+          <div class="cd-sep">:</div>
+          <div class="cd-cell"><span class="cd-num" id="cdHours">00</span><span class="cd-unit">时</span></div>
+          <div class="cd-sep">:</div>
+          <div class="cd-cell"><span class="cd-num" id="cdMins">00</span><span class="cd-unit">分</span></div>
+          <div class="cd-sep">:</div>
+          <div class="cd-cell"><span class="cd-num" id="cdSecs">00</span><span class="cd-unit">秒</span></div>
+        </div>
+
+        <p class="cd-whisper" id="cdWhisper">金陵寄来一封信，约你共赴一场旧梦。</p>
+
+        <div class="cd-actions">
+          <button id="btnEnterBirthday" class="primary-btn" type="button" disabled>尚待启封</button>
+        </div>
+
+        <button id="btnSecretPreview" class="cd-secret-seal" type="button" title="连点五次可提前试阅">印</button>
+      </section>
+    </main>
+
+    <!-- 星灯引梦 -->
+    <div id="unlockOverlay" class="unlock-overlay" hidden role="dialog" aria-modal="true" aria-label="星灯引梦">
+      <div class="dream-scenery"></div>
+      <div class="dream-haze"></div>
+      <div class="dream-moon"></div>
+      <div id="dreamSky" class="dream-sky" aria-hidden="true"></div>
+      <div class="dream-lantern" aria-hidden="true">
+        <div class="dream-lantern-paper"><span>朵</span></div>
+        <div class="dream-lantern-flame"></div>
+      </div>
+      <div class="unlock-caption">
+        <span class="unlock-kicker">金陵来信 · 邀君入梦</span>
+        <p class="unlock-poem dream-line-first">愿此去山河，<br>一路皆有灯火。</p>
+        <p class="unlock-poem dream-line-last">故人已候，<br>今夜江湖为你而明。</p>
+      </div>
+      <button id="btnSkipOpening" class="dream-skip" type="button">略过</button>
+    </div>
+
+    <!-- VIEW 1: Hub -->
+    <main id="hubView" class="view hub-view" hidden>
+      <section class="hero-stage">
+        <p class="hero-kicker">小朵少侠亲启</p>
+        <h1 class="hero-title">江湖一梦</h1>
+        <p class="hero-verse">今夜山河，为你停驻。</p>
+      </section>
+
+      <section id="scrollGrid" class="scroll-grid" aria-label="江湖四卷"></section>
+    </main>
+
+    <!-- VIEW 2: Classic Atmospheric AVG Stage -->
+    <main id="storyView" class="view story-view" hidden>
+      <!-- Open Scenery Breathing Space + Subtle Location & Presence -->
+      <div class="avg-sky">
+        <span id="sceneLocation" class="location-pill"></span>
+        <div id="presenceBar" class="presence-bar" aria-live="polite"></div>
+      </div>
+
+      <!-- Bottom AVG Dialogue Panel: Speaker -> Narrative Text -> Choices / Next BELOW Text -->
+      <section class="avg-dock" aria-label="江湖对白">
+        <div id="dialogueCard" class="dialogue-sheet" role="region" aria-label="剧情正文">
+          <div class="dialogue-head">
+            <div class="speaker-plate">
+              <span id="speakerSeal" class="speaker-seal" hidden></span>
+              <span id="speakerName" class="speaker-name"></span>
+              <span id="speakerTitle" class="speaker-sub" hidden></span>
+            </div>
+            <span id="speakerMood" class="speaker-mood" hidden></span>
+          </div>
+
+          <div id="dialogueText" class="dialogue-text" tabindex="0"></div>
+
+          <!-- Interactive Choices ALWAYS directly BELOW the narrative text -->
+          <div id="choicePanel" class="choice-panel" hidden></div>
+
+          <div id="dialogueFoot" class="dialogue-foot">
+            <button id="btnNext" class="primary-btn" type="button">继续</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW 3: Grand Birthday Finale (火漆拆封书信 -> 远方祝福浮现 -> 生辰盛典) -->
+    <main id="finaleView" class="view finale-view" hidden>
+      <!-- 第一阶段：朱砂火漆书信拆封动画 -->
+      <section id="letterEnvelopeStage" class="letter-envelope-stage">
+        <div id="envelopeWrap" class="envelope-wrap">
+          <div class="envelope-back"></div>
+          <div class="envelope-paper">
+            <span class="paper-mini-seal">生辰吉乐</span>
+            <p class="paper-mini-title">致 小朵少侠 亲启</p>
+            <p class="paper-mini-sub">自金陵 · 北疆 · 关中 · 楼兰 遥寄</p>
+          </div>
+          <div class="envelope-front"></div>
+          <div class="envelope-flap"></div>
+          <button id="btnOpenEnvelope" class="wax-seal-btn" type="button" aria-label="拆封书信">启</button>
+        </div>
+        <p id="envelopeTip" class="envelope-tip">轻触火漆 · 拆封远方生辰来信</p>
+      </section>
+
+      <!-- 第二阶段：展开信笺 + 远方祝福逐条浮现 -->
+      <section id="finaleStage" class="finale-stage" hidden>
+        <span class="red-seal-lg">岁岁安澜</span>
+        <h1 class="finale-title">小朵少侠，生辰快乐</h1>
+        <p id="finaleLead" class="finale-lead"></p>
+
+        <div id="distantWishes" class="distant-wishes"></div>
+
+        <div id="finaleHeroLetter" class="hero-letter"></div>
+
+        <div id="finaleTabs" class="finale-tabs"></div>
+        <div id="finaleBlessingSpot" class="blessing-spot"></div>
+
+        <div id="finaleShowcase" class="finale-showcase"></div>
+
+        <div class="wish-bar">
+          <input id="wishInput" type="text" maxlength="32" placeholder="写一句生辰心愿……" autocomplete="off">
+          <button id="btnReleaseLantern" class="primary-btn" type="button">放灯</button>
+        </div>
+        <p id="wishEcho" class="wish-echo" hidden></p>
+
+        <div class="finale-actions">
+          <button id="btnDownloadCard" class="primary-btn" type="button">存卡</button>
+          <button id="btnMoreFireworks" class="ghost-btn" type="button">烟花</button>
+          <button id="btnNextScroll" class="ghost-btn" type="button">下卷</button>
+          <button id="btnFinaleHome" class="ghost-btn" type="button">卷首</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- MODAL: Mini-game Stage -->
+    <div id="minigameModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="mgTitle">
+      <div class="minigame-shell">
+        <header class="mg-header">
+          <h2 id="mgTitle" class="mg-title"></h2>
+          <div class="mg-header-right">
+            <span id="mgProgress" class="mg-progress"></span>
+            <button id="mgSkipBtn" class="ghost-btn sm" type="button">跳过</button>
+          </div>
+        </header>
+
+        <div id="mgHostBar" class="mg-host-bar">
+          <span id="mgHostSeal" class="mg-host-seal"></span>
+          <div class="mg-host-speech">
+            <strong id="mgHostName"></strong>
+            <p id="mgHostLine"></p>
+          </div>
+        </div>
+
+        <div id="mgBody" class="mg-body"></div>
+
+        <footer id="mgFooter" class="mg-footer">
+          <div id="mgFooterBtns" class="mg-footer-btns"></div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- MODAL: Hidden-by-default Drawer (卷匣) -->
+    <div id="drawerModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-shell">
+        <header class="drawer-header">
+          <h2 id="drawerTitle">卷匣</h2>
+          <button id="btnCloseDrawer" class="ghost-btn sm" type="button">合卷</button>
+        </header>
+        <div id="drawerNav" class="drawer-nav"></div>
+        <div id="drawerBody" class="drawer-body"></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

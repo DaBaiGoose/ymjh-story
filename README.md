@@ -2,7 +2,7 @@
 
 《一梦江湖》故事小说版资料库（在线阅读版）：章节故事、人物档案、番外与设定。
 
-**在线阅读：** https://dabaigoose.github.io/yimeng-story/
+**在线阅读：** https://dabaigoose.github.io/ymjh-story/
 
 ## 内容规模
 
@@ -18,5 +18,10 @@
 - 手机端适配：单行顶栏、响应式布局、抽屉目录、搜索、字号调节
 - 章节正文中的人物名带下划线，可点击跳转到对应人物页
 - 纯静态页面，无需后端，可离线打开 `index.html` 阅读
+
+## 藏卷 · 索引 · 应用案例
+
+- **资料库应用案例 — 庆生小游戏**（《江湖一梦·故人来信》/ 小朵生辰四卷）：
+  [在线体验](https://dabaigoose.github.io/ymjh-story/%E6%A1%88%E4%BE%8B/xiaoduo-jianghu-birthday/index.html)（位于 `案例/xiaoduo-jianghu-birthday/`，在站内「藏卷 → 索引」也可点击进入）
 
 更新日期：2026-12-20
